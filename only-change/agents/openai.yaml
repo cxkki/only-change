@@ -1,0 +1,4 @@
+interface:
+  display_name: "Only Change"
+  short_description: "Catch missed edits and changes outside your request"
+  default_prompt: "Use $only-change to check whether the revised files contain exactly the edits I requested."

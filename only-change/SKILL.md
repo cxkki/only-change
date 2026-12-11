@@ -1,6 +1,6 @@
 ---
 name: only-change
-description: "Check 'only change X' or 'sadece bunu değiştir' requests against original and revised text, code, DOCX, PPTX or XLSX. Find skipped edits and unintended changes across files."
+description: "Verify requests like 'only change the deadline' against original and revised text, code, DOCX, PPTX or XLSX files. Find missed edits and unexpected changes across files."
 ---
 
 # Only Change
@@ -51,4 +51,6 @@ Do not certify layout, images, link targets, embedded objects, hidden metadata, 
 
 Use the user's language. Lead with the verdict in plain words. Give the shortest evidence needed for missed, unexpected or uncertain edits, with file and line, slide, or cell. Separate baseline ambiguity from observed differences. For a requested edit, fix only departures you introduced, recheck, and preserve the original. For a review, leave corrections as recommendations unless asked to apply them.
 
-Example in Turkish — “Tarih slaytta güncellenmiş. Konuşmacı notunda 14 Mayıs kalmış. Ücret de Plan!B4 hücresinde 950’den 1050’ye çıkmış. Yalnızca metin ve hücre içeriklerini kontrol ettim.”
+Example response for a deadline-only review
+
+> Four of five deadlines were updated. The speaker notes for slide 1 in `event.pptx` still say December 14. In `schedule.xlsx`, `Plan!B2` also changed from 950 to 1,250. I checked text and cell contents only.

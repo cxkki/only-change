@@ -1,44 +1,72 @@
 # Only Change
 
-[Skill paketini indir](https://github.com/cxkki/only-change/releases/latest/download/only-change.zip) · [ChatGPT için Türkçe talimat](ChatGPT-TR.txt) · [Örnek dosyalar](ornek/)
+Check whether a revision contains exactly the edits you asked for. Only Change builds the expected result from the original files and your instructions, then compares it with the revised files. It catches missed edits and unexpected changes across text, code, Word, PowerPoint, and Excel.
 
-“Sadece son başvuru tarihini değiştir” dediğinde, yeni sürümde hem unutulan eski tarihleri hem istemediğin ek değişiklikleri bulur. Türkçe veya İngilizce kullanabilirsin. Karşılaştırma aracı dosyalarını değiştirmez. İnternete bağlanmaz ve ek Python paketi istemez.
+[Download the skill](https://github.com/cxkki/only-change/releases/latest/download/only-change.zip) · [ChatGPT instructions](ChatGPT.txt) · [Example files](examples/) · [Research notes](RESEARCH.md)
 
-## Hemen dene
+## Try it
 
-[Örnek klasöründeki](ornek/) iki sürümü açabilen bir asistana şu mesajı gönder.
+Give an assistant access to the [before](examples/before/) and [after](examples/after/) folders, then ask it to run this check.
 
-> Only Change ile ornek/ilk ve ornek/son klasörlerini karşılaştır. Yalnızca son başvuru tarihi 14 Aralık’tan 19 Aralık’a alınacaktı. Bir şey unutulmuş ya da fazladan değiştirilmiş mi? Dosyalara dokunma.
+> Use Only Change to compare `examples/before` and `examples/after`. The only requested edit was to move the application deadline from December 14 to December 19. Was it updated everywhere? Did anything else change? Leave the files untouched.
 
-Doğru sonuçta beş hedefin dördü güncellenmiş olmalı. İlk slaydın konuşmacı notunda 14 Aralık kalmış. Excel'de `Plan!B2` hücresi de 950'den 1250'ye çıkmış. İlk toplantının 14 Aralık'ta kalması doğru.
+The example contains two deliberate mistakes. Four of the five deadline references were updated.
 
-## Nerede kullanılır?
+| Location | Expected | Found |
+|---|---|---|
+| `event.pptx`, speaker notes for slide 1 | December 19 | December 14 |
+| `schedule.xlsx`, cell `Plan!B2` | 950 | 1,250 |
 
-| Ortam | Kullanım |
-|---|---|
-| [Claude Code](https://code.claude.com/docs/en/skills) | `only-change` klasörünü `~/.claude/skills/` içine koy. Yeni sohbette `/only-change` yaz. |
-| [Codex](https://learn.chatgpt.com/docs/build-skills) | Kişisel dizin `~/.agents/skills/`. Yeni sohbette `$only-change` yaz. |
-| [Google Antigravity](https://antigravity.google/docs/skills/) | Kişisel dizin `~/.gemini/config/skills/`. Yeni sohbette `/only-change` yaz. Codex ve Antigravity için tek bir projedeki `.agents/skills/` de kullanılabilir. |
-| [Claude web](https://support.claude.com/en/articles/12512180-use-skills-in-claude) | Kod yürütme ve dosya oluşturma açıkken Skills veya Plugins bölümünden [skill paketini](only-change.zip) yükle. |
-| [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) | Hesabında Skills → Add → Upload from your computer varsa skill paketini seç. Kullanılabilirlik hesaba ve çalışma alanı ayarlarına bağlı. |
-| [ChatGPT Projeleri](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) | Skills menüsü yoksa [Türkçe talimatı](ChatGPT-TR.txt) proje talimatlarına veya sohbetin başına yapıştır. İki sürümü de ver. Bu metin Python aracını kurmaz. Dosya erişimi ve aracın çalışması ayrı konulardır. |
+The first meeting should still be on December 14. Including the words “Applications close on” in the check protects that unrelated date.
 
-Klasörü açtığında doğrudan `only-change/SKILL.md` görünmeli. Aynı ortama ikinci kez kopyalamana gerek yok. Web uygulamaları, bilgisayarındaki klasörleri yüklemediğin veya erişim vermediğin sürece göremez.
+## Install
 
-## Terminalden çalıştırma
+Download [only-change.zip](https://github.com/cxkki/only-change/releases/latest/download/only-change.zip). For local tools, extract it and copy the `only-change` folder into the directory for your tool. The file immediately inside that folder should be `SKILL.md`.
 
-Python 3.9 veya üzeriyle bu klasörde çalıştır.
+| Tool | Personal skills directory | Invoke in a new chat |
+|---|---|---|
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `/only-change` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | `$only-change` |
+| [Google Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` | `/only-change` |
+
+For a shared Codex and Antigravity project, you can install the folder once under `.agents/skills/` in the project root.
+
+- **[Claude on the web](https://support.claude.com/en/articles/12512180-use-skills-in-claude)** — Enable code execution and file creation, then upload the skill ZIP through Skills or Plugins.
+- **[ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)** — If your workspace supports skill uploads, open **Skills → Add → Upload from your computer** and select the skill package.
+- **[ChatGPT Projects](https://help.openai.com/en/articles/10169521-projects-in-chatgpt)** — If you do not have a Skills menu, paste the [standalone instructions](ChatGPT.txt) into your project instructions or chat. This gives the assistant a manual review workflow without installing the Python helper.
+
+When using a web app, upload both versions or grant access to the files you want to compare.
+
+## Run locally
+
+The read-only checker runs offline with Python 3.9 or later and the standard library. To run the included example, clone or download this repository and run the following command from its root.
 
 ```sh
-python -B only-change/scripts/verify.py ornek/ilk ornek/son --replace "Son başvuru 14 Aralık" "Son başvuru 19 Aralık" --preview
+python -B only-change/scripts/verify.py examples/before examples/after --replace "Applications close on December 14" "Applications close on December 19" --preview
 ```
 
-Bu örnekte iki kasıtlı fark olduğu için çıkış kodu 1 gelir. 0 incelenen içeriğin eşleştiğini, 2 denetimin tamamlanamadığını belirtir. `--preview` kısa metin alıntılarını gösterir. Hassas içerikte bu seçeneği kullanma. Birden çok değişikliği dosya, slayt veya hücreyle sınırlamak için [JSON örneğine](only-change/SKILL.md) bak.
+The example returns exit code **1** because the checker found both mistakes. Omit `--preview` to keep text excerpts out of the report. Use a [JSON plan](only-change/SKILL.md#verify) to restrict edits to specific files, slides, or cells.
 
-Düz metinde boşluklar ve satır sonları dahil tam karşılaştırma yapılır. Word ve PowerPoint'te çıkarılan metin, Excel'de ham değerler ve formül metni karşılaştırılır. Görsel düzen, resimler, bağlantı hedefleri, hücre veri tipi ve formüllerin hesaplanmış sonucu ayrı kontrol gerektirir. PDF metni doğrudan desteklenmez. Klasördeki diğer ikili dosyaların bayt farkı görülebilir. Dosya başına sınır 32 MiB. Sembolik bağlantılar izlenmez.
+| Exit code | Result | Meaning |
+|---|---|---|
+| 0 | `matches` | The inspected content matches the expected revision. |
+| 1 | `different` | At least one difference remains. |
+| 2 | `incomplete` | An input, ambiguous match, or coverage issue prevented full verification. |
 
-## Test ve araştırma
+## What the checker covers
 
-`python -B -m unittest discover -s tests -v` ile denetimleri çalıştırabilirsin. Gerçek dosya üretip okuyan üç ek test için python-docx, python-pptx ve openpyxl gerekir. Bunlar olmadan da skill ve paketle gelen örnek çalışır.
+- **Text and code** — Exact comparisons include whitespace, line endings, and encoding.
+- **Word and PowerPoint** — Extracted text includes Word headers and footers and PowerPoint speaker notes.
+- **Excel** — Raw cell values and formula text. Verify cell types, formatting, and calculated results separately.
 
-[Araştırma notu](ARASTIRMA.md) katalog sürümlerini, tarama yöntemini ve yakın örnekleri içerir.
+Visual layout, images, and link destinations need separate review. The checker can compare other binary files byte by byte. It does not extract text from PDFs. The file size limit is 32 MiB, and the checker rejects symbolic links.
+
+## Tests
+
+```sh
+python -B -m unittest discover -s tests -v
+```
+
+Three tests create Office files with `python-docx`, `python-pptx`, and `openpyxl`. They skip when their respective packages are missing. The checker and the bundled example work without those packages.
+
+See the [research notes](RESEARCH.md) for the catalog snapshots, search method, and related projects.

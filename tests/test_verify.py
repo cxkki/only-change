@@ -14,7 +14,7 @@ class VerifyTests(unittest.TestCase):
         td = tempfile.TemporaryDirectory()
         self.addCleanup(td.cleanup)
         self.root = Path(td.name)
-        self.a, self.b = self.root / "önce", self.root / "sonra"
+        self.a, self.b = self.root / "before", self.root / "after"
         self.a.mkdir()
         self.b.mkdir()
 
@@ -54,10 +54,10 @@ class VerifyTests(unittest.TestCase):
         self.assertNotIn("price",str(r))
 
     def test_identical_repeated_literals_in_different_roles(self):
-        self.pair("tr/çağrı.md","İlk gün 14 Mayıs\nSon gün 14 Mayıs",
-                  "İlk gün 14 Mayıs\nSon gün 16 Mayıs")
-        self.pair("old.txt","Son gün 14 Mayıs","Son gün 14 Mayıs")
-        r = self.verify(0, [dict(file="tr/çağrı.md",old="Son gün 14",new="Son gün 16",count=1)])
+        self.pair("en/café-hours.md","Opening day – May 14\nClosing day – May 14",
+                  "Opening day – May 14\nClosing day – May 16")
+        self.pair("old.txt","Closing day – May 14","Closing day – May 14")
+        r = self.verify(0, [dict(file="en/café-hours.md",old="Closing day – May 14",new="Closing day – May 16",count=1)])
         self.assertEqual(r["baseline_matches"],[1])
         self.assertEqual(r["paired"],2)
 
@@ -140,9 +140,9 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(r["mismatches"],2)
 
     def test_shipped_mixed_format_example(self):
-        fixture = TOOL.parents[2] / "ornek"
-        command = [sys.executable, "-B", str(TOOL),str(fixture/"ilk"),str(fixture/"son"),
-                   "--replace","Son başvuru 14 Aralık","Son başvuru 19 Aralık","--preview"]
+        fixture = TOOL.parents[2] / "examples"
+        command = [sys.executable, "-B", str(TOOL),str(fixture/"before"),str(fixture/"after"),
+                   "--replace","Applications close on December 14","Applications close on December 19","--preview"]
         proc = subprocess.run(command, capture_output=True, timeout=15)
         self.assertEqual(proc.returncode,1,proc.stdout+proc.stderr)
         r = json.loads(proc.stdout)
@@ -151,8 +151,8 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(r["verified_in_matching_parts"],[4])
         self.assertEqual(r["issues"],0)
         self.assertEqual([(x["file"], x["part"], x["kind"], x["found"]) for x in r["samples"]],
-                         [("etkinlik.pptx","notes 1","missed_edit","Son başvuru 14 Aralık"),
-                          ("takvim.xlsx","Plan!B2","extra_edit","1250")])
+                         [("event.pptx","notes 1","missed_edit","Applications close on December 14"),
+                          ("schedule.xlsx","Plan!B2","extra_edit","1250")])
 
 
 if __name__=="__main__":

@@ -40,31 +40,31 @@ class OfficeRoundTripTests(unittest.TestCase):
     @unittest.skipUnless(Document, "requires python-docx")
     def test_word_runs_table_header_and_footer(self):
         document = Document()
-        document.sections[0].header.paragraphs[0].text = "Başlık"
+        document.sections[0].header.paragraphs[0].text = "Page header"
         document.sections[0].footer.paragraphs[0].text = "Page footer"
-        paragraph = document.add_paragraph("İklim ")
-        paragraph.add_run("ödevi").bold = True
+        paragraph = document.add_paragraph("Climate ")
+        paragraph.add_run("assignment").bold = True
         paragraph.add_run("\t1\n2")
         table = document.add_table(rows=1, cols=2)
         table.cell(0, 0).text = "Color"
         table.cell(0, 1).text = "Blue"
         self.assertEqual(save_and_read(document, ".docx"), {
-            "body": "İklim ödevi\t1\n2\nColor\nBlue",
-            "header1": "Başlık",
+            "body": "Climate assignment\t1\n2\nColor\nBlue",
+            "header1": "Page header",
             "footer1": "Page footer",
         })
 
     @unittest.skipUnless(Presentation, "requires python-pptx")
     def test_powerpoint_keeps_speaker_notes_with_their_slides(self):
         deck = Presentation()
-        for title in ("Bird", "Şehir"):
+        for title in ("Bird", "City skyline"):
             slide = deck.slides.add_slide(deck.slide_layouts[6])
             box = slide.shapes.add_textbox(0, 0, 3000000, 2000000)
             box.text = title + "\vSoft break\nNext paragraph"
             slide.notes_slide.notes_text_frame.text = "Speaker note " + title
         result = save_and_read(deck, ".pptx")
         self.assertEqual(list(result), ["slide 1", "notes 1", "slide 2", "notes 2"])
-        for number, title in enumerate(("Bird", "Şehir"), 1):
+        for number, title in enumerate(("Bird", "City skyline"), 1):
             self.assertEqual(result[f"slide {number}"], title + "\nSoft break\nNext paragraph")
             self.assertEqual(result[f"notes {number}"].strip(), "Speaker note " + title)
 
@@ -72,17 +72,17 @@ class OfficeRoundTripTests(unittest.TestCase):
     def test_excel_cells_on_different_sheets_and_formula_source(self):
         workbook = Workbook()
         sheet = workbook.active
-        sheet.title = "Ödevler"
-        sheet["A2"] = "Ödev 3"
+        sheet.title = "Assignments"
+        sheet["A2"] = "Assignment 3"
         sheet["B2"] = 0
         sheet["C2"] = False
         sheet["D2"] = "=B2*2"
         workbook.create_sheet("Extra page")["A2"] = "Line 1\nLine 2"
         self.assertEqual(list(save_and_read(workbook, ".xlsx").items()), [
-            ("Ödevler!A2", "Ödev 3"),
-            ("Ödevler!B2", "0"),
-            ("Ödevler!C2", "0"),
-            ("Ödevler!D2", "=B2*2"),
+            ("Assignments!A2", "Assignment 3"),
+            ("Assignments!B2", "0"),
+            ("Assignments!C2", "0"),
+            ("Assignments!D2", "=B2*2"),
             ("Extra page!A2", "Line 1\nLine 2"),
         ])
 
